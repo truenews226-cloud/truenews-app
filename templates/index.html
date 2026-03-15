@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueNews | AI Misinformation Shield</title>
+    
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --accent: #ff007a;
+            --purple: #8b5cf6;
+            --success: #00ff88;
+            --danger: #ff4444;
+            --glass: rgba(255, 255, 255, 0.03);
+            
+            /* PROGRESSIVE DARKNESS PALETTE */
+            --bg-s1: #0a1128; 
+            --bg-s2: #111a36; 
+            --bg-s3: #0e152d; 
+            --bg-s4: #0a1024; 
+            --bg-footer: #050814; 
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-s1);
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- THE LOGO (TOP LEFT) --- */
+        .top-nav {
+            position: absolute;
+            top: 25px;
+            left: 5%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: transparent;
+        }
+
+        .logo-wrapper {
+            width: 70px;
+            height: 70px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orbit-svg { position: absolute; width: 100%; height: 100%; transform-origin: center; }
+        .orbit-inner { animation: rotate 12s linear infinite; opacity: 0.8; }
+        .orbit-outer { animation: rotate 20s linear infinite reverse; opacity: 0.5; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .logo-text-brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #00d2ff, #8b5cf6, #ff007a);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- BACKGROUND BLOBS & PULSE --- */
+        .bg-glow { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle at 20% 30%, #1e1b4b 0%, var(--bg-s1) 100%); 
+            z-index: -2; 
+        }
+        .blob { 
+            position: absolute; width: 500px; height: 500px; 
+            background: linear-gradient(var(--accent), var(--purple)); 
+            filter: blur(120px); border-radius: 50%; z-index: -1; opacity: 0.2; 
+            animation: drift 20s infinite alternate, bgPulse 12s infinite linear; 
+        }
+
+        @keyframes bgPulse {
+            18%, 22% { filter: blur(80px); opacity: 0.4; transform: scale(1.1); }
+            68%, 72% { filter: blur(80px); opacity: 0.4; transform: scale(1.1); }
+        }
+
+        @keyframes drift { from { transform: translate(-10%, -10%); } to { transform: translate(20%, 20%); } }
+
+        /* --- SECTION 1: HERO --- */
+        .hero { 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 10%; 
+            gap: 50px; 
+            background: transparent; 
+        }
+        .hero-left { flex: 1.2; }
+        .hero-right { flex: 1; display: flex; justify-content: center; position: relative; }
+
+        .hero-left h1 { 
+            font-size: 3.2rem; font-weight: 800; line-height: 1.2; 
+            background: linear-gradient(to right, #fff, var(--primary), var(--accent)); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            background-size: 200% auto; animation: shine 4s linear infinite; 
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        .hero-left p { font-size: 1.2rem; color: #94a3b8; margin: 25px 0; max-width: 500px; line-height: 1.6; }
+
+        /* --- AI CORE --- */
+        .ai-core { width: 450px; height: 450px; position: relative; display: flex; align-items: center; justify-content: center; }
+        .core-shell { position: absolute; border-radius: 40% 60% 70% 30% / 40% 50% 60% 70%; animation: morphCore 15s linear infinite; }
+        .shell-1 { width: 420px; height: 420px; border: 2.5px solid var(--primary); box-shadow: 0 0 35px rgba(0, 210, 255, 0.6); opacity: 0.9; }
+        .shell-2 { width: 340px; height: 340px; animation-direction: reverse; border: 2.5px solid var(--purple); box-shadow: 0 0 35px rgba(139, 92, 246, 0.6); opacity: 0.95; }
+        .status-orb { width: 200px; height: 200px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; z-index: 10; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); animation: complexCycle 12s infinite linear; }
+        .orb-grid { position: absolute; width: 200%; height: 200%; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 20px 20px; transform: perspective(100px) rotateX(60deg); animation: moveGrid 10s linear infinite; }
+        .news-data { width: 75px; height: 95px; border: 3px solid white; border-radius: 6px; background: rgba(0,0,0,0.5); position: relative; z-index: 11; box-shadow: 0 0 30px rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+        .news-data::before { content: 'NEWS'; position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 16px; color: white; font-weight: 700; letter-spacing: 2px; text-align: center; }
+
+        @keyframes complexCycle {
+            0%, 15% { background: radial-gradient(circle, var(--primary) 0%, transparent 75%); filter: drop-shadow(0 0 20px var(--primary)); } 
+            16%, 23% { background: radial-gradient(circle, var(--danger) 0%, transparent 75%); filter: drop-shadow(0 0 30px var(--danger)); } 
+            24% { background: #fff; filter: brightness(2) blur(10px); } 
+            28%, 50% { background: radial-gradient(circle, var(--primary) 0%, transparent 75%); filter: drop-shadow(0 0 20px var(--primary)); } 
+            51%, 65% { background: radial-gradient(circle, var(--primary) 0%, transparent 75%); filter: drop-shadow(0 0 20px var(--primary)); } 
+            66%, 73% { background: radial-gradient(circle, var(--success) 0%, transparent 75%); filter: drop-shadow(0 0 30px var(--success)); } 
+            74% { background: #fff; filter: brightness(2) blur(10px); } 
+            78%, 100% { background: radial-gradient(circle, var(--primary) 0%, transparent 75%); filter: drop-shadow(0 0 20px var(--primary)); } 
+        }
+
+        .scan-line { position: absolute; width: 100%; height: 12px; background: linear-gradient(transparent, #fff, transparent); box-shadow: 0 0 25px #fff; z-index: 15; opacity: 0; top: -10%; animation: scanLogic 12s infinite linear; }
+        @keyframes scanLogic { 0% { opacity: 1; top: -10%; } 15% { opacity: 1; top: 110%; } 15.1% { opacity: 0; } 51% { opacity: 1; top: -10%; } 65% { opacity: 1; top: 110%; } 65.1% { opacity: 0; } 15.2%, 50.9%, 65.2%, 100% { opacity: 0; } }
+        @keyframes moveGrid { from { transform: perspective(100px) rotateX(60deg) translateY(0); } to { transform: perspective(100px) rotateX(60deg) translateY(20px); } }
+        @keyframes morphCore { 0% { transform: rotate(0deg); border-radius: 40% 60% 70% 30% / 40% 50% 60% 70%; } 50% { transform: rotate(180deg); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 100% { transform: rotate(360deg); border-radius: 40% 60% 70% 30% / 40% 50% 60% 70%; } }
+
+        /* --- SECTION 2: WHY TRUENEWS --- */
+        .content-section { 
+            padding: 100px 10%; 
+            background-color: var(--bg-s2); 
+            position: relative;
+            z-index: 1;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 50px; }
+        .card { background: var(--glass); padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .card:hover { transform: translateY(-10px); border-color: var(--primary); }
+        .card h3 { color: var(--primary); margin-bottom: 15px; }
+
+        /* --- SECTION 3: SIGNAL BANNER --- */
+        .pre-verify-banner {
+            padding: 120px 10%;
+            background-color: var(--bg-s3);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- SECTION 4: DETECTOR --- */
+        .detector-container { 
+            padding: 120px 10%; 
+            background-color: var(--bg-s4); 
+            display: flex; flex-direction: column; align-items: center; 
+            position: relative;
+            z-index: 1;
+        }
+        .detector-box { width: 100%; max-width: 800px; background: var(--glass); padding: 50px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 50px 100px rgba(0,0,0,0.5); }
+        textarea { width: 100%; height: 180px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; color: white; font-size: 1.1rem; outline: none; transition: 0.3s; }
+        textarea:focus { border-color: var(--accent); }
+        .btn-check { width: 100%; margin-top: 20px; padding: 20px; border-radius: 15px; border: none; background: linear-gradient(90deg, var(--purple), var(--accent)); color: white; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        .btn-check:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,0,122,0.4); }
+        .btn-check:disabled { opacity: 0.7; cursor: wait; }
+        .result { display: none; margin-top: 30px; padding: 25px; border-radius: 20px; background: rgba(0,0,0,0.5); }
+
+        /* --- SECTION 5: FOOTER --- */
+        .site-footer {
+            background-color: var(--bg-footer);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 10%; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-left { display: flex; align-items: center; gap: 12px; }
+        .footer-logo-icon { width: 45px; height: 45px; position: relative; }
+        .footer-brand { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(to right, #00d2ff, #8b5cf6, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .footer-links { display: flex; gap: 30px; }
+        .footer-links a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .footer-links a:hover { color: white; }
+        .footer-socials { display: flex; gap: 20px; font-size: 1.1rem; }
+        .footer-socials a { color: #94a3b8; transition: 0.3s; text-decoration: none; }
+        .footer-socials a:hover { color: var(--primary); transform: translateY(-3px); }
+        .footer-copyright { color: #475569; font-size: 0.85rem; }
+
+        @media (max-width: 768px) { 
+            .site-footer { flex-direction: column; text-align: center; } 
+            .footer-links { flex-direction: column; gap: 10px; } 
+            .hero { flex-direction: column; padding-top: 120px; text-align: center; height: auto; }
+            .hero-left h1 { font-size: 2.2rem; }
+            .ai-core { width: 300px; height: 300px; }
+            .shell-1 { width: 280px; height: 280px; }
+            .shell-2 { width: 220px; height: 220px; }
+            .status-orb { width: 150px; height: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+    <div class="blob"></div>
+
+    <nav class="top-nav">
+        <div class="logo-wrapper">
+            <svg viewBox="0 0 100 100" class="orbit-svg orbit-inner">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0, 210, 255, 0.3)" stroke-width="0.5"/>
+                <circle cx="80" cy="20" r="2" fill="var(--primary)"/>
+            </svg>
+            <svg viewBox="0 0 100 100" class="orbit-svg orbit-outer">
+                <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255, 0, 122, 0.2)" stroke-width="0.5" stroke-dasharray="2 4"/>
+                <circle cx="50" cy="2" r="2.5" fill="var(--accent)"/>
+            </svg>
+            <svg viewBox="0 0 100 100" style="width: 45px; height: 45px; z-index: 10;">
+                <defs>
+                    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#00d2ff;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff007a;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M15 35 H55 M35 35 V75" stroke="url(#logoGrad)" stroke-width="10" stroke-linecap="butt" fill="none"/>
+                <path d="M55 75 V35 L80 75 V45 L95 30" stroke="url(#logoGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+        </div>
+        <div class="logo-text-brand">TrueNews</div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-left">
+            <h1>In a world flooded with misinformation, we built a weapon for clarity</h1>
+            <p>Navigating the storm of misinformation. Our decentralized AI validates truth in real-time, giving you the power to see through the noise.</p>
+            <a href="#detect" style="color: var(--primary); text-decoration: none; font-weight: 800; border: 1px solid var(--primary); padding: 10px 20px; border-radius: 30px;">Get Started ↓</a>
+        </div>
+        <div class="hero-right">
+            <div class="ai-core">
+                <div class="core-shell shell-1"></div>
+                <div class="core-shell shell-2"></div>
+                <div class="status-orb">
+                    <div class="orb-grid"></div>
+                    <div class="scan-line"></div>
+                    <div class="news-data"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>Why TrueNews?</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Neural Analysis</h3>
+                <p>Advanced NLP models identify linguistic patterns common in sensationalist and fake news.</p>
+            </div>
+            <div class="card">
+                <h3>Bias Detection</h3>
+                <p>We flag heavily skewed narratives to help you maintain a neutral and informed perspective.</p>
+            </div>
+            <div class="card">
+                <h3>Speed of Truth</h3>
+                <p>While fake news spreads 6x faster, our AI validates content in seconds to stop the flood.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="pre-verify-banner">
+        <h1 style="font-size: 3.2rem; font-weight: 800; line-height: 1.2; background: linear-gradient(to right, #fff, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;">Signal in the Noise. Truth in the Data.</h1>
+    </div>
+
+    <section class="detector-container" id="detect">
+        <h2 style="margin-bottom: 40px; font-size: 2.2rem; text-align: center; font-weight: 800; color: var(--primary);">Verify Content</h2>
+        <div class="detector-box">
+            <textarea id="newsInput" placeholder="Paste the news text or headline here..."></textarea>
+            <button class="btn-check" id="verifyBtn" onclick="verifyNews()">Analyze Authenticity</button>
+            <div id="resultContainer" class="result">
+                <div id="badge" style="display: inline-block; padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 800; margin-bottom: 15px;"></div>
+                <h3 style="margin-top: 0;">Analysis Result</h3>
+                <p id="details" style="color: #94a3b8;"></p>
+                <div id="confidence" style="color: var(--primary); font-weight: 800;"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-left">
+            <div class="footer-logo-icon">
+                <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="url(#logoGrad)" stroke-width="3"/>
+                    <path d="M25 40 H55 M40 40 V70" stroke="url(#logoGrad)" stroke-width="7" stroke-linecap="butt" fill="none"/>
+                    <path d="M55 70 V40 L70 70 V45 L80 35" stroke="url(#logoGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </div>
+            <div class="footer-brand">TrueNews</div>
+        </div>
+        <div class="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Security</a>
+        </div>
+        <div class="footer-socials">
+            <a href="https://x.com/Truenewed" target="_blank" aria-label="X Profile">
+                <i class="fa-brands fa-x-twitter"></i>
+            </a>
+            <a href="https://t.me/+U9FPkEoY8bw2OTdl" target="_blank" aria-label="Telegram Group">
+                <i class="fa-brands fa-telegram"></i>
+            </a>
+        </div>
+        <div class="footer-copyright">
+            © 2026 TrueNews Intelligence.
+        </div>
+    </footer>
+
+    <script>
+        async function verifyNews() {
+            const input = document.getElementById('newsInput').value;
+            const res = document.getElementById('resultContainer');
+            const btn = document.getElementById('verifyBtn');
+            if(!input) return;
+
+            // Visual loading state
+            btn.innerText = "Analyzing Neural Data...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/detect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: input})
+                });
+                const data = await response.json();
+                res.style.display = "block";
+                const badge = document.getElementById('badge');
+                if(data.status === "Fake") {
+                    badge.innerText = "🚩 SUSPICIOUS";
+                    badge.style.background = "#ef444433"; badge.style.color = "#f87171";
+                } else {
+                    badge.innerText = "✅ AUTHENTIC";
+                    badge.style.background = "#10b98133"; badge.style.color = "#34d399";
+                }
+                document.getElementById('details').innerText = data.details;
+                document.getElementById('confidence').innerText = "AI Reliability: " + (data.confidence || "94%");
+                res.scrollIntoView({behavior: 'smooth'});
+            } catch (e) { 
+                alert("Connection Error."); 
+            } finally {
+                btn.innerText = "Analyze Authenticity";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
