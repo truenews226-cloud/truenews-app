@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, jsonify
 import re
 
@@ -42,7 +43,6 @@ def home():
 
 @app.route('/detect', methods=['POST'])
 def detect():
-    # Adding a try-except block to prevent crashes on bad requests
     try:
         data = request.get_json()
         if not data:
@@ -62,6 +62,9 @@ def detect():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-# This part is only for local testing
+# MODIFIED SECTION FOR DEPLOYMENT
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    # Render provides the port via an environment variable
+    port = int(os.environ.get("PORT", 5000))
+    # '0.0.0.0' tells Flask to listen on all available network interfaces
+    app.run(host='0.0.0.0', port=port)
